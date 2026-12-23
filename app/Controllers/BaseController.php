@@ -46,4 +46,11 @@ abstract class BaseController extends Controller
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
     }
+
+    public function member(string $path, array $data)
+    {
+        $data['contents'] = view($path, $data);
+        
+        echo view('templates/member_sidebar', $data);//Load header
+    }
 }
