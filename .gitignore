@@ -1,0 +1,21 @@
+# Environment configuration
+.env
+.env.*
+
+# Dependencies
+/vendor/
+
+# Writable files
+/writable/cache/*
+/writable/logs/*
+/writable/session/*
+/writable/uploads/*
+
+# IDE
+/.idea/
+/.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
