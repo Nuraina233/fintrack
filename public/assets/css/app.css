@@ -1,0 +1,142 @@
+/* =================================
+   FINTRACK DESIGN SYSTEM
+================================= */
+
+:root {
+
+    /* Brand */
+    --ft-primary: #2563EB;
+    --ft-primary-dark: #102A43;
+    --ft-primary-light: #DBEAFE;
+
+    /* Financial */
+    --ft-income: #16A36A;
+    --ft-income-light: #DCFCE7;
+
+    --ft-expense: #DC2626;
+    --ft-expense-light: #FEE2E2;
+
+    --ft-warning: #F59E0B;
+    --ft-warning-light: #FEF3C7;
+
+    /* Background */
+    --ft-background: #F5F7FA;
+    --ft-surface: #FFFFFF;
+
+    /* Text */
+    --ft-text-primary: #172B4D;
+    --ft-text-secondary: #64748B;
+    --ft-text-muted: #94A3B8;
+
+    /* Border */
+    --ft-border: #E2E8F0;
+
+    /* Radius */
+    --ft-radius-sm: 8px;
+    --ft-radius-md: 12px;
+    --ft-radius-lg: 16px;
+
+    /* Shadow */
+    --ft-shadow: 0 2px 12px rgba(16, 42, 67, 0.06);
+}
+
+
+/* =================================
+   GLOBAL
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--ft-background);
+    color: var(--ft-text-primary);
+    font-size: 14px;
+    margin: 0;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* =================================
+   TYPOGRAPHY
+================================= */
+
+.ft-heading {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ft-text-primary);
+}
+
+.ft-subheading {
+    font-size: 13px;
+    color: var(--ft-text-secondary);
+}
+
+
+/* =================================
+   CARDS
+================================= */
+
+.ft-card {
+    background: var(--ft-surface);
+    border: 1px solid var(--ft-border);
+    border-radius: var(--ft-radius-lg);
+    padding: 20px;
+    box-shadow: var(--ft-shadow);
+}
+
+
+/* =================================
+   BUTTONS
+================================= */
+
+.btn-ft-primary {
+    background: var(--ft-primary);
+    color: #FFFFFF;
+    border: 1px solid var(--ft-primary);
+    border-radius: var(--ft-radius-md);
+    padding: 10px 18px;
+    font-weight: 500;
+}
+
+.btn-ft-primary:hover {
+    background: #1D4ED8;
+    color: #FFFFFF;
+}
+
+
+/* =================================
+   FORM
+================================= */
+
+.form-control,
+.form-select {
+    border: 1px solid var(--ft-border);
+    border-radius: var(--ft-radius-md);
+    padding: 11px 14px;
+    font-size: 13px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--ft-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+
+/* =================================
+   FINANCIAL TEXT
+================================= */
+
+.text-income {
+    color: var(--ft-income) !important;
+}
+
+.text-expense {
+    color: var(--ft-expense) !important;
+}

@@ -43,6 +43,10 @@ abstract class BaseController extends Controller
         // Caution: Do not edit this line.
         parent::initController($request, $response, $logger);
 
+        $locale = session()->get('locale') ?? config('App')->defaultLocale;
+
+        $this->request->setLocale($locale);
+
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
     }
@@ -51,6 +55,14 @@ abstract class BaseController extends Controller
     {
         $data['contents'] = view($path, $data);
         
-        echo view('templates/member_sidebar', $data);//Load header
+        echo view('partials/sidebar', $data);//Load header
     }
+
+    protected function getCommonViewData(): array
+    {
+        return [
+            'menus' => session()->get('sidebar_menus') ?? [],
+        ];
+    }
+
 }
