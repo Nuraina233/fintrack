@@ -3,31 +3,36 @@
 namespace app\Controllers\Auth;
 use App\Controllers\BaseController;
 use App\Models\Auth\HomeModel;
+use App\Models\Api\TransdbModel;
 
 class Home extends BaseController
 {
     protected $home;
+    protected $transdb;
 
     public function __construct()
     {
         $this->home = new HomeModel();
+        $this->transdb = new TransdbModel();
     }
 
-    public function index()
-    {
-        // session()->destroy();
+    // public function index()
+    // {
+    //     // session()->destroy();
 
-        if (!session()->get('isLoggedIn')) {
-            redirect()->to('/login')->send();
-            exit;
-        }
-    }
+    //     if (!session()->get('isLoggedIn')) {
+    //         redirect()->to('/login')->send();
+    //         exit;
+    //     }
+
+    //     return redirect()->to('/dashboard');
+    // }
 
     public function login()
     {
         // Already logged in? Go to dashboard.
         if (session()->get('isLoggedIn')) {
-            return redirect()->to('/home');
+            return redirect()->to('/dashboard');
         }
 
         return view('auth/login');
@@ -35,61 +40,78 @@ class Home extends BaseController
 
     public function authenticate()
     {
-        // Temporary dummy user
-        $uaId = 1;
-
-        log_message('debug', 'Post: ' .print_r($this->request->getPost(), true));
         $postData = $this->request->getPost();
 
         $dataLogin = [
-            'identity' => $postData['identity'],
-            'password' => $postData['password']
+            'identity' => trim($postData['identity'] ?? ''),
+            'password' => $postData['password'] ?? ''
         ];
 
+        // Authenticate user
         $login = $this->home->login($dataLogin);
 
-        log_message('debug', 'GET SESSION: ' .print_r(session()->session_id, true));
-
-        if(!empty($login)){
-            if(get_session(session()->session_id))
-            $param = [
-
-            ];
+        if (empty($login)) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Invalid username/email or password.');
         }
 
+        $uaId = $login->ua_id;
 
+        // Regenerate session ID after successful authentication
+        session()->regenerate(true);
 
-        $db = \Config\Database::connect();
+        $sessionId = session()->session_id;
 
-        $user = $db->table('user_access')
-            ->where('ua_id', $uaId)
-            ->where('data_status', 1)
-            ->get()
-            ->getRowArray();
-
-        if (!$user) {
-            return redirect()->back()->with('error', 'User not found.');
-        }
-
-        // Retrieve menus based on user's permissions
+        // Get sidebar menus
         $menus = getSidebarMenus($uaId);
 
-        // Store dummy user information in session
+        // Set user session
         session()->set([
-            'ua_id'         => $user['ua_id'],
-            'username'      => $user['username'],
-            'email'         => $user['email'],
+            'ua_id'         => $uaId,
+            'urr_id'        => $login->urr_id,
+            'username'      => $login->username,
+            'email'         => $login->email,
             'sidebar_menus' => $menus,
             'isLoggedIn'    => true,
         ]);
 
-        return redirect()->to('/home');
+        // Audit trail
+        $existingSession = get_session($sessionId);
+
+        if (!empty($existingSession)) {
+
+            $param = [
+                'date_modified' => date('Y-m-d H:i:s')
+            ];
+
+            $this->transdb->updates(
+                'audit_trail_access',
+                'session',
+                $sessionId,
+                $param
+            );
+
+        } else {
+
+            $param = [
+                'session' => $sessionId,
+                'ua_id'   => $uaId,
+                'urr_id'  => $login->urr_id,
+                'action'  => 'LogIn',
+                'login'   => date('Y-m-d H:i:s')
+            ];
+
+            $this->transdb->inserts('audit_trail_access', $param);
+        }
+
+        return redirect()->to('/dashboard');
     }
 
     public function logout()
     {
         session()->destroy();
 
-        return redirect()->to('/login');
+        return redirect()->to('/');
     }
 }

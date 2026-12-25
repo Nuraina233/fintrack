@@ -295,6 +295,33 @@ $username = session()->get('username') ?? 'My Account';
             }
         }
 
+        .top-navbar {
+            position: relative;
+            z-index: 1050;
+            overflow: visible;
+        }
+
+        .top-navbar .dropdown {
+            position: relative;
+        }
+
+        #accountDropdownMenu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            left: auto;
+            margin-top: 8px;
+
+            display: none;
+            min-width: 220px;
+
+            z-index: 1060;
+        }
+
+        #accountDropdownMenu.show {
+            display: block;
+        }
+
     </style>
 </head>
 
@@ -366,20 +393,64 @@ $username = session()->get('username') ?? 'My Account';
                     <i class="bi bi-bell"></i>
                 </button>
 
-                <div class="d-flex align-items-center gap-2">
+                <div class="dropdown">
+                    <button
+                        class="btn border-0 d-flex align-items-center gap-2 p-0"
+                        type="button"
+                        id="accountDropdown"
+                        aria-expanded="false">
 
-                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
-                         style="width: 36px; height: 36px;">
-                        <i class="bi bi-person"></i>
-                    </div>
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                            style="width: 36px; height: 36px;">
+                            <i class="bi bi-person"></i>
+                        </div>
 
-                    <div class="d-none d-sm-block">
-                        <small class="fw-semibold">
-                            <?= esc($username) ?>
-                        </small>
-                    </div>
+                        <div class="d-none d-sm-block text-start">
+                            <small class="fw-semibold">
+                                <?= esc($username) ?>
+                            </small>
+                        </div>
 
+                        <i class="bi bi-chevron-down small"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0"
+                        id="accountDropdownMenu">
+
+                        <li>
+                            <a class="dropdown-item" href="<?= site_url('profile') ?>">
+                                <i class="bi bi-person me-2"></i>Profile
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="<?= site_url('profile/security') ?>">
+                                <i class="bi bi-shield-lock me-2"></i>Account Security
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="<?= site_url('profile/preferences') ?>">
+                                <i class="bi bi-sliders me-2"></i>Personal Preferences
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="<?= site_url('profile/privacy') ?>">
+                                <i class="bi bi-shield-check me-2"></i>Privacy & Data
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <a class="dropdown-item text-danger" href="<?= site_url('logout') ?>">
+                                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                            </a>
+                        </li>
+                    </ul>
                 </div>
+
 
             </div>
 
@@ -418,6 +489,34 @@ $username = session()->get('username') ?? 'My Account';
 
         });
     </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const button = document.getElementById('accountDropdown');
+            const menu = document.getElementById('accountDropdownMenu');
+
+            if (!button || !menu) return;
+
+            button.addEventListener('click', function (e) {
+                e.stopPropagation();
+
+                const isOpen = menu.classList.contains('show');
+
+                menu.classList.toggle('show', !isOpen);
+                button.setAttribute('aria-expanded', !isOpen);
+            });
+
+            document.addEventListener('click', function (e) {
+
+                if (!button.contains(e.target) && !menu.contains(e.target)) {
+                    menu.classList.remove('show');
+                    button.setAttribute('aria-expanded', 'false');
+                }
+
+            });
+
+        });
+        </script>
 
 </body>
 </html>

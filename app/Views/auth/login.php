@@ -173,6 +173,22 @@
                 icon.classList.replace('bi-eye-slash', 'bi-eye');
             }
         });
+
+        // Dismiss error message when user starts typing
+        document.querySelectorAll('#identity, #password').forEach(function (input) {
+            input.addEventListener('input', function () {
+                const errorMessage = document.querySelector('.alert-danger');
+
+                if (errorMessage) {
+                    errorMessage.style.transition = 'opacity 0.3s ease';
+                    errorMessage.style.opacity = '0';
+
+                    setTimeout(function () {
+                        errorMessage.remove();
+                    }, 300);
+                }
+            });
+        });
     </script>
 
 </body>

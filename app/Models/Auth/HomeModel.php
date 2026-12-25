@@ -5,8 +5,6 @@ use App\Models\Api\TransdbModel;
 use CodeIgniter\Database\ConnectionInterface;
 use CodeIgniter\Model;
 use CodeIgniter\Validation\ValidationInterface;
-use function is_object;
-use Override;
 
 class HomeModel extends Model
 {
@@ -35,33 +33,35 @@ class HomeModel extends Model
     {
         $password_hashed = password_hash($data['password'], PASSWORD_DEFAULT);
 
-        $usr = $this->transdb->get_data('user_access', 'email', $data['identity'], ['data_status' => 1], 'row');
+        $builder = $this->db->table('user_access ua');
+        $builder->select('ua.*, urr.urr_id');
+        $builder->join('user_role_rel urr', 'urr.ua_id = ua.ua_id and urr.data_status = 1');
+        $builder->groupStart()
+            ->where('ua.email', $data['identity'])
+            ->orWhere('ua.username', $data['identity'])
+        ->groupEnd();
+        $builder->where('ua.data_status', 1);
+    
+        $usr = $builder->get()->getRow();
 
         if (empty($usr)) {
-            $usr = $this->transdb->get_data('user_access', 'username', $data['identity'], ['data_status' => 1], 'row');
-            if (empty($usr)) {
-                return false;
-            }
+            return false;
         }
 
         log_message('debug', 'User return: ' .print_r($usr, true));
 
-
-        if(is_object($usr)){
             
-            log_message('debug', 'user password: ' .$usr->password);
-            log_message('debug', 'hash password: ' .$password_hashed);
-            if($usr->password === $password_hashed){
-                return $usr;
-            }
-            elseif (password_verify($data['password'], $usr->password)) {
-                return $usr;
-            }
-            return false;
+        log_message('debug', 'user password: ' .$usr->password);
+        log_message('debug', 'hash password: ' .$password_hashed);
+        if($usr->password === $password_hashed){
+            log_message('debug', 'same hash password');
+            return $usr;
         }
-
-        log_message('debug', 'Not Object');
-
+        elseif (password_verify($data['password'], $usr->password)) {
+            log_message('debug', 'password verified');
+            return $usr;
+        }
+        
         return false;
     }
 
@@ -78,4 +78,6 @@ class HomeModel extends Model
                     ->where('data_status', 1)
                     ->first();
     }
+    
+    
 }
